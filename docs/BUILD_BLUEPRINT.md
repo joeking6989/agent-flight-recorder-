@@ -1,10 +1,10 @@
 # Agent Flight Recorder — Step-by-Step Build Blueprint
 
-| Field | Value |
-| --- | --- |
+| Field   | Value                                               |
+| ------- | --------------------------------------------------- |
 | Governs | [`MASTER_BLUEPRINT.md`](./MASTER_BLUEPRINT.md) v0.1 |
-| Version | v0.1 (draft for Founder approval) |
-| Date | 13 Dec 2026 |
+| Version | v0.1 (draft for Founder approval)                   |
+| Date    | 13 Dec 2026                                         |
 
 ## Working rules
 
@@ -18,21 +18,21 @@
 
 ## Checkpoint plan
 
-| CP | Name | Delivers | Depends on |
-| --- | --- | --- | --- |
-| CP00 | Repository foundation | Workspace, tooling, CI, governance docs | Blueprint approval |
-| CP01 | Event schema and integrity primitives | INT-1, INT-2, schemas | CP00 |
-| CP02 | Recorder core and local store | REC-1–REC-8, NFR-1, NFR-2 | CP01 |
-| CP03 | Signing, receipts and verification | INT-3–INT-6, GATE-4 | CP02 |
-| CP04 | Command-line tool | `afr verify/inspect/export/keys` | CP03 |
-| CP05 | MCP recording proxy | INTG-2 | CP02 |
-| CP06 | Gates and SOP-ENG-080 template | GATE-1–GATE-3 | CP03, Founder decision 3 |
-| CP07 | Mobile-first viewer | VIEW-1–VIEW-4, NFR-5 | CP03 |
-| CP08 | Replay | REP-1–REP-3 | CP02, CP04 |
-| CP09 | Hive and Synaxis integration | INTG-4 (first adapter) | CP05, CP06, Founder decision 4 |
-| CP10 | Security hardening and qualification | Threat model, NFR-3, NFR-7 | CP01–CP09 |
-| CP11 | OpenTelemetry, Python SDK, more adapters | INTG-1 (Python), INTG-3, INTG-4 | CP10 |
-| CP12 | Release qualification (Community edition) | Docs, packaging, licence, launch page | CP11, Founder decisions 1–2 |
+| CP   | Name                                      | Delivers                                | Depends on                     |
+| ---- | ----------------------------------------- | --------------------------------------- | ------------------------------ |
+| CP00 | Repository foundation                     | Workspace, tooling, CI, governance docs | Blueprint approval             |
+| CP01 | Event schema and integrity primitives     | INT-1, INT-2, schemas                   | CP00                           |
+| CP02 | Recorder core and local store             | REC-1–REC-8, NFR-1, NFR-2               | CP01                           |
+| CP03 | Signing, receipts and verification        | INT-3–INT-6, GATE-4                     | CP02                           |
+| CP04 | Command-line tool                         | `afr verify/inspect/export/keys`        | CP03                           |
+| CP05 | MCP recording proxy                       | INTG-2                                  | CP02                           |
+| CP06 | Gates and SOP-ENG-080 template            | GATE-1–GATE-3                           | CP03, Founder decision 3       |
+| CP07 | Mobile-first viewer                       | VIEW-1–VIEW-4, NFR-5                    | CP03                           |
+| CP08 | Replay                                    | REP-1–REP-3                             | CP02, CP04                     |
+| CP09 | Hive and Synaxis integration              | INTG-4 (first adapter)                  | CP05, CP06, Founder decision 4 |
+| CP10 | Security hardening and qualification      | Threat model, NFR-3, NFR-7              | CP01–CP09                      |
+| CP11 | OpenTelemetry, Python SDK, more adapters  | INTG-1 (Python), INTG-3, INTG-4         | CP10                           |
+| CP12 | Release qualification (Community edition) | Docs, packaging, licence, launch page   | CP11, Founder decisions 1–2    |
 
 Hosted Pro edition is planned separately after CP12.
 
@@ -43,6 +43,7 @@ Hosted Pro edition is planned separately after CP12.
 **Goal:** an empty but production-grade workspace that every later checkpoint builds on.
 
 **Tasks**
+
 1. pnpm workspace with the package folders from master blueprint section 8 (empty packages with build and test scripts).
 2. TypeScript in strict mode; ESLint and Prettier; Vitest for tests with coverage.
 3. GitHub Actions CI: install, lint, type-check, test, coverage gate. Runs on every PR.
@@ -56,6 +57,7 @@ Hosted Pro edition is planned separately after CP12.
 **Goal:** the data format every other part depends on.
 
 **Tasks**
+
 1. JSON Schemas for run header, event (all event types in master section 4), actor and receipt.
 2. Generated TypeScript types from the schemas.
 3. RFC 8785 canonical JSON serialisation (use a maintained library if one passes the RFC's test vectors; otherwise implement and test against them).
@@ -71,6 +73,7 @@ Hosted Pro edition is planned separately after CP12.
 **Goal:** record real runs to disk safely.
 
 **Tasks**
+
 1. Recorder API: `startRun`, `record(event)`, `endRun`; async and safe under concurrency.
 2. Append-only JSONL store, one file per run; flush before each `record` call returns (NFR-2).
 3. SQLite index, rebuildable from the JSONL files.
@@ -85,6 +88,7 @@ Hosted Pro edition is planned separately after CP12.
 ## CP03 — Signing, receipts and verification
 
 **Tasks**
+
 1. Ed25519 key generation, storage with restricted file permissions, rotation recorded in the chain.
 2. Receipt builder: run outcome, event counts, gate status, final chain hash, signer identity, signature.
 3. Offline verifier for chain + receipt.
@@ -101,6 +105,7 @@ Hosted Pro edition is planned separately after CP12.
 ## CP05 — MCP recording proxy
 
 **Tasks**
+
 1. Check the current MCP specification revision and pin it.
 2. Proxy for stdio and Streamable HTTP transports that forwards traffic unchanged and records tool lists, calls and results.
 3. Provenance tagging of tool results (`tool`, `web`, `file`).
@@ -141,6 +146,6 @@ Hosted Pro edition is planned separately after CP12.
 
 ## Change log
 
-| Version | Date | Change |
-| --- | --- | --- |
-| v0.1 | 13 Dec 2026 | First draft |
+| Version | Date        | Change      |
+| ------- | ----------- | ----------- |
+| v0.1    | 13 Dec 2026 | First draft |

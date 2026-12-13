@@ -1,0 +1,22 @@
+{
+  "name": "@noct-tech/afr-schema",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Agent Flight Recorder: Event and receipt schemas, canonicalisation and hashing.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}
