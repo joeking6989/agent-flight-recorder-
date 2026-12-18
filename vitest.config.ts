@@ -4,6 +4,12 @@ import { defineConfig } from "vitest/config";
 const CORE_COVERAGE_PERCENT = 90;
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@noct-tech/afr-schema":
+        import.meta.dirname + "/packages/schema/src/index.ts",
+    },
+  },
   test: {
     include: ["packages/*/src/**/*.test.ts"],
     coverage: {
@@ -12,6 +18,8 @@ export default defineConfig({
       exclude: ["**/*.test.ts"],
       reporter: ["text", "json-summary"],
       thresholds: {
+        "packages/schema/src/index.ts": { branches: 100, lines: 90 },
+        "packages/core/src/index.ts": { branches: 100, lines: 90 },
         lines: CORE_COVERAGE_PERCENT,
         functions: CORE_COVERAGE_PERCENT,
         branches: CORE_COVERAGE_PERCENT,
