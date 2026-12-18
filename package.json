@@ -13,9 +13,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "check": "pnpm build && pnpm lint && pnpm format:check && pnpm typecheck && pnpm test:coverage"
+    "test": "pnpm build && vitest run",
+    "test:coverage": "pnpm build && vitest run --coverage",
+    "check": "pnpm build && pnpm lint && pnpm format:check && pnpm typecheck && vitest run --coverage"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
