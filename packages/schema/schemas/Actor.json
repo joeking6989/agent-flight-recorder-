@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Actor",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "kind": { "type": "string", "enum": ["human", "agent", "tool", "system"] }
+  },
+  "required": ["id", "kind"],
+  "additionalProperties": false
+}

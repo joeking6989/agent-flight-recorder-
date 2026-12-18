@@ -4,6 +4,11 @@ All notable changes to this project are recorded here.
 
 ## Unreleased
 
+### CP01 — Event schema and integrity primitives
+
+- Draft JSON Schemas, generated TypeScript types and validation.
+- RFC 8785 serialisation, SHA-256 links and verification against a trusted endpoint.
+
 ### CP00 — Repository foundation
 
 - pnpm workspace with six packages: `schema`, `core`, `cli`, `mcp-proxy`, `otel`, `viewer`
