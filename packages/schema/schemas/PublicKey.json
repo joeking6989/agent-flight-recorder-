@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PublicKey",
+  "description": "Ed25519 public key as a JSON Web Key (RFC 8037).",
+  "type": "object",
+  "properties": {
+    "kty": { "const": "OKP", "type": "string" },
+    "crv": { "const": "Ed25519", "type": "string" },
+    "x": { "type": "string", "pattern": "^[A-Za-z0-9_-]{43}$" }
+  },
+  "required": ["kty", "crv", "x"],
+  "additionalProperties": false
+}

@@ -35,14 +35,41 @@ export interface FlightEvent {
 }
 
 export interface Receipt {
+  schemaVersion: "1.0.0-draft";
   runId: string;
   outcome: "completed" | "failed" | "stopped";
   eventCount: number;
+  headerHash: string;
   finalHash: string;
+  signedAtMs: number;
+  clock: "host";
   signer: Actor;
+  algorithm: "Ed25519";
+  keyId: string;
   signature: string;
   gates: {
     id: string;
     status: "passed" | "failed" | "unanswered";
   }[];
+}
+
+/**
+ * Ed25519 public key as a JSON Web Key (RFC 8037).
+ */
+export interface PublicKey {
+  kty: "OKP";
+  crv: "Ed25519";
+  x: string;
+}
+
+/**
+ * Portable .afr file: one run log, its signed receipt and the signer's public key.
+ */
+export interface Bundle {
+  format: "afr-bundle";
+  formatVersion: 1;
+  header: RunHeader;
+  events: FlightEvent[];
+  receipt: Receipt;
+  publicKey: PublicKey;
 }

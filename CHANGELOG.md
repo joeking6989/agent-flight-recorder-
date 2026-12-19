@@ -4,6 +4,13 @@ All notable changes to this project are recorded here.
 
 ## Unreleased
 
+### CP03 — Signing, receipts and verification
+
+- Ed25519 key store: per-installation keys, owner-only key files on POSIX, key rotation signed by the old key, logged and recordable in a run's chain.
+- Signed receipts with domain separation, header hash, signing time, key ID and gate status; a failed recording cannot be sealed as completed; receipts are never overwritten.
+- Portable `.afr` bundles and fully offline verification that names the first failure in plain language; optional trusted-key list.
+- Receipt schema extended (draft): `schemaVersion`, `headerHash`, `signedAtMs`, `clock`, `algorithm`, `keyId`. New `PublicKey` and `Bundle` schemas.
+
 ### CP02 — Local recording
 
 - Queued recording, flushed JSONL, rebuildable SQLite index and payload capture controls.

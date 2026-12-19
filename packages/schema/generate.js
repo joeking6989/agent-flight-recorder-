@@ -1,6 +1,13 @@
 import { compileFromFile } from "json-schema-to-typescript";
 import { writeFile } from "node:fs/promises";
-const names = ["Actor", "RunHeader", "FlightEvent", "Receipt"];
+const names = [
+  "Actor",
+  "RunHeader",
+  "FlightEvent",
+  "Receipt",
+  "PublicKey",
+  "Bundle",
+];
 const output = await Promise.all(
   names.map((name) =>
     compileFromFile("schemas/" + name + ".json", {

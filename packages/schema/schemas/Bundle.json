@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bundle",
+  "description": "Portable .afr file: one run log, its signed receipt and the signer's public key.",
+  "type": "object",
+  "properties": {
+    "format": { "const": "afr-bundle", "type": "string" },
+    "formatVersion": { "const": 1, "type": "integer" },
+    "header": { "$ref": "RunHeader.json" },
+    "events": { "type": "array", "items": { "$ref": "FlightEvent.json" } },
+    "receipt": { "$ref": "Receipt.json" },
+    "publicKey": { "$ref": "PublicKey.json" }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "header",
+    "events",
+    "receipt",
+    "publicKey"
+  ],
+  "additionalProperties": false
+}

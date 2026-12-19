@@ -24,3 +24,9 @@ Anything that lets someone:
 ## Supported versions
 
 No release has been published yet. This section will list supported versions from the first release.
+
+## Known limits
+
+- **Key file permissions on Windows.** On Linux and macOS, private signing keys are created readable only by their owner (file mode 0600 in a 0700 folder). Windows ignores these modes; the key folder takes the access rules of the user profile it sits in. Keep the AFR data folder inside your own user profile on Windows.
+- **What a signature proves.** A valid receipt proves the run log was not changed after it was sealed, by whoever holds the signing key. It does not prove who that is. To check the signer, verify against a list of key IDs you trust (`trustedKeyIds`).
+- **Write-time honesty.** A hash chain cannot prove that an agent with full control of the recording machine did not lie when the events were first written.

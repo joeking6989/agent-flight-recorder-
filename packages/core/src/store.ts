@@ -3,15 +3,36 @@ import { DatabaseSync } from "node:sqlite";
 import { open, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { canonicalJSON, isEvent, isHeader, hash } from "@noct-tech/afr-schema";
-export async function append(path: string, data: unknown, create = false) {
+import { OWNER_ONLY_FILE } from "./modes.js";
+/**
+ * Append one canonical JSON line and flush it. "new" creates the file and
+ * fails if it exists; "existing" fails if it is missing; "any" does either.
+ */
+export async function append(
+  path: string,
+  data: unknown,
+  create: boolean | "any" = false,
+) {
   const line = canonicalJSON(data) + "\n";
-  const file = await open(
-    path,
-    create ? "ax" : constants.O_APPEND | constants.O_WRONLY,
-    0o600,
-  );
+  const flags =
+    create === "any"
+      ? "a"
+      : create
+        ? "ax"
+        : constants.O_APPEND | constants.O_WRONLY;
+  const file = await open(path, flags, OWNER_ONLY_FILE);
   try {
     await file.writeFile(line);
+    await file.sync();
+  } finally {
+    await file.close();
+  }
+}
+/** Create a new file (never overwrite), owner-only on POSIX, flushed before returning. */
+export async function writeNew(path: string, text: string) {
+  const file = await open(path, "wx", OWNER_ONLY_FILE);
+  try {
+    await file.writeFile(text);
     await file.sync();
   } finally {
     await file.close();
@@ -68,7 +89,8 @@ export async function rebuildIndex(dir: string) {
   } finally {
     db.close();
   }
-  for (const { header, events } of runs)
+  runs.forEach(({ header, events }) => {
     indexRun(dir, header.runId, events.length, header.startedAtMs);
+  });
   return runs.length;
 }

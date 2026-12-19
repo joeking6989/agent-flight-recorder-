@@ -11,6 +11,7 @@ import {
 import { link } from "./chain.js";
 import { capture, scrub, type Capture } from "./redact.js";
 import { append, indexRun } from "./store.js";
+import { OWNER_ONLY_DIR } from "./modes.js";
 
 type Input = Pick<FlightEvent, "actor" | "provenance" | "kind" | "payload">;
 interface Options {
@@ -64,7 +65,7 @@ export async function startRun({
     };
     if (!isHeader(header)) throw new Error("Invalid header");
     finalHash = hash(header);
-    await mkdir(directory, { recursive: true, mode: 0o700 });
+    await mkdir(directory, { recursive: true, mode: OWNER_ONLY_DIR });
     path = join(directory, runId + ".jsonl");
     await append(path, header, true);
     update();
