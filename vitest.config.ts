@@ -19,7 +19,8 @@ export default defineConfig({
       reporter: ["text", "json-summary"],
       thresholds: {
         "packages/schema/src/index.ts": { branches: 100, lines: 90 },
-        "packages/core/src/index.ts": { branches: 100, lines: 90 },
+        "packages/core/src/chain.ts": { branches: 100, lines: 90 },
+        "packages/core/src/**/*.ts": { lines: 90 },
         lines: CORE_COVERAGE_PERCENT,
         functions: CORE_COVERAGE_PERCENT,
         branches: CORE_COVERAGE_PERCENT,

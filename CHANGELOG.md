@@ -4,6 +4,11 @@ All notable changes to this project are recorded here.
 
 ## Unreleased
 
+### CP02 — Local recording
+
+- Queued recording, flushed JSONL, rebuildable SQLite index and payload capture controls.
+- Process crash recovery test and per-event latency benchmark.
+
 ### CP01 — Event schema and integrity primitives
 
 - Draft JSON Schemas, generated TypeScript types and validation.
