@@ -88,14 +88,18 @@ export function verifyBundle(
   return { ok: true, keyId, trusted: true };
 }
 
-/** Read and verify a .afr file. A file that does not parse fails as "format". */
+/**
+ * Read and verify a .afr file. A file that does not parse fails as "format";
+ * a file that cannot be read (missing, a folder, no permission) throws.
+ */
 export async function readBundle(
   path: string,
   options: VerifyOptions = {},
 ): Promise<{ check: BundleCheck; bundle: Bundle | null }> {
+  const text = await readFile(path, "utf8");
   let data: unknown;
   try {
-    data = JSON.parse(await readFile(path, "utf8"));
+    data = JSON.parse(text);
   } catch {
     return { check: { ok: false, reason: "format" }, bundle: null };
   }

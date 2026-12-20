@@ -480,9 +480,7 @@ describe("INT-4 INT-5 bundles", () => {
       ok: false,
       reason: "format",
     });
-    expect((await readBundle(join(outPath, "missing"))).check).toMatchObject({
-      reason: "format",
-    });
+    await expect(readBundle(join(outPath, "missing"))).rejects.toThrow();
   });
 
   it("detects forged, altered and swapped-key receipts", async () => {
