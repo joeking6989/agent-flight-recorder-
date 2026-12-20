@@ -207,18 +207,25 @@ describe("INT-3 keys", () => {
     await expect(stores[0]?.rotate()).resolves.toBeDefined();
   });
 
-  it("finishes an interrupted rotation before starting the next", async () => {
+  it("recovers a rotation interrupted mid-switch, once the stale lock is cleared", async () => {
     const directory = await temp();
+    const keysDir = join(directory, "keys");
     const keys = await openKeyStore(directory);
     const a = await keys.ensure();
     const { key: b } = await keys.rotate();
-    // Simulate a crash after the hand-over was logged but before it took effect.
-    await writeFile(join(directory, "keys", "active"), a.keyId + "\n");
+    // Simulate a crash after A -> B was logged: the pointer switch never
+    // happened, its temporary file and the rotation lock were left behind.
+    await writeFile(join(keysDir, "active"), a.keyId + "\n");
+    await writeFile(
+      join(keysDir, "active." + b.keyId + ".tmp"),
+      b.keyId + "\n",
+    );
+    await writeFile(join(keysDir, "rotate.lock"), "1\n");
+    await expect(keys.rotate()).rejects.toThrow("rotation is in progress");
+    await rm(join(keysDir, "rotate.lock"));
     const { rotation, key: c } = await keys.rotate();
     expect(rotation.previousKeyId).toBe(b.keyId);
-    const chain = (
-      await readFile(join(directory, "keys", "rotations.jsonl"), "utf8")
-    )
+    const chain = (await readFile(join(keysDir, "rotations.jsonl"), "utf8"))
       .trim()
       .split("\n")
       .map(

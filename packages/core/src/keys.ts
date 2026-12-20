@@ -3,6 +3,7 @@ import {
   createPrivateKey,
   createPublicKey,
   generateKeyPairSync,
+  randomUUID,
   sign,
   verify,
   type KeyObject,
@@ -227,16 +228,23 @@ export async function openKeyStore(directory: string) {
     return { keyId, publicKey, privateKey: pair.privateKey };
   }
 
-  async function setActive(keyId: string) {
-    const temp = activePath + "." + keyId + ".tmp";
+  /**
+   * Write a pointer to keyId at a fresh temporary path. A fresh name each time
+   * means a file left by a crashed writer can never block a later attempt.
+   */
+  async function writePointer(keyId: string) {
+    const temp = activePath + "." + randomUUID() + ".tmp";
     await writeNew(temp, keyId + "\n");
-    await rename(temp, activePath);
+    return temp;
+  }
+
+  async function setActive(keyId: string) {
+    await rename(await writePointer(keyId), activePath);
   }
 
   /** Make keyId active only if no key is active yet. Atomic across processes. */
   async function claimActive(keyId: string): Promise<boolean> {
-    const temp = activePath + "." + keyId + ".tmp";
-    await writeNew(temp, keyId + "\n");
+    const temp = await writePointer(keyId);
     try {
       await link(temp, activePath);
       return true;
