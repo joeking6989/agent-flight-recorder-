@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   appendFile,
   mkdtemp,
+  readdir,
   readFile,
   rm,
   stat,
@@ -49,6 +50,8 @@ const MIN_TEXT_LENGTH = 10;
 const HALF = 2;
 const FRACTIONAL_TIME = 1.5;
 const NOT_A_STRING = 7;
+/** How many callers race for the same key store in the concurrency tests. */
+const RACERS = 8;
 const OUT_OF_RANGE_STEP = 99;
 /** Index of the event that is edited, and of the event after it where the break shows. */
 const EDITED = 1;
@@ -154,6 +157,86 @@ describe("INT-3 keys", () => {
     await expect(keys.load(a.keyId)).rejects.toThrow("does not match");
     await writeFile(join(directory, "keys", "active"), "zz\n");
     await expect(keys.active()).rejects.toThrow("Invalid key ID");
+  });
+
+  it("gives concurrent first uses one identity", async () => {
+    const directory = await temp();
+    const stores = await Promise.all(
+      Array.from({ length: RACERS }, () => openKeyStore(directory)),
+    );
+    const keys = await Promise.all(stores.map((store) => store.ensure()));
+    const active = await stores[0]?.active();
+    if (!active) throw new Error("No active key");
+    expect(new Set(keys.map((key) => key.keyId))).toEqual(
+      new Set([active.keyId]),
+    );
+    const files = await readdir(join(directory, "keys"));
+    expect(files.filter((f) => f.endsWith(".pem"))).toEqual([
+      active.keyId + ".pem",
+    ]);
+    expect(files.filter((f) => f.endsWith(".tmp"))).toEqual([]);
+  });
+
+  it("lets only one of several concurrent rotations through", async () => {
+    const directory = await temp();
+    const first = await (await openKeyStore(directory)).ensure();
+    const stores = await Promise.all(
+      Array.from({ length: RACERS }, () => openKeyStore(directory)),
+    );
+    const results = await Promise.allSettled(
+      stores.map((store) => store.rotate()),
+    );
+    const done = results.filter((r) => r.status === "fulfilled");
+    expect(done).toHaveLength(1);
+    for (const r of results)
+      if (r.status === "rejected")
+        expect(String(r.reason)).toContain("rotation is in progress");
+    const log = (
+      await readFile(join(directory, "keys", "rotations.jsonl"), "utf8")
+    )
+      .trim()
+      .split("\n");
+    expect(log).toHaveLength(1);
+    const next = done[0]?.status === "fulfilled" ? done[0].value.key : null;
+    expect(JSON.parse(log[0] ?? "null")).toMatchObject({
+      previousKeyId: first.keyId,
+      nextKeyId: next?.keyId,
+    });
+    expect((await stores[0]?.active())?.keyId).toBe(next?.keyId);
+    // The lock is released, so a later rotation succeeds.
+    await expect(stores[0]?.rotate()).resolves.toBeDefined();
+  });
+
+  it("recovers a rotation interrupted mid-switch, once the stale lock is cleared", async () => {
+    const directory = await temp();
+    const keysDir = join(directory, "keys");
+    const keys = await openKeyStore(directory);
+    const a = await keys.ensure();
+    const { key: b } = await keys.rotate();
+    // Simulate a crash after A -> B was logged: the pointer switch never
+    // happened, its temporary file and the rotation lock were left behind.
+    await writeFile(join(keysDir, "active"), a.keyId + "\n");
+    await writeFile(
+      join(keysDir, "active." + b.keyId + ".tmp"),
+      b.keyId + "\n",
+    );
+    await writeFile(join(keysDir, "rotate.lock"), "1\n");
+    await expect(keys.rotate()).rejects.toThrow("rotation is in progress");
+    await rm(join(keysDir, "rotate.lock"));
+    const { rotation, key: c } = await keys.rotate();
+    expect(rotation.previousKeyId).toBe(b.keyId);
+    const chain = (await readFile(join(keysDir, "rotations.jsonl"), "utf8"))
+      .trim()
+      .split("\n")
+      .map(
+        (line) =>
+          JSON.parse(line) as { previousKeyId: string; nextKeyId: string },
+      );
+    expect(chain.map((r) => [r.previousKeyId, r.nextKeyId])).toEqual([
+      [a.keyId, b.keyId],
+      [b.keyId, c.keyId],
+    ]);
+    expect((await keys.active())?.keyId).toBe(c.keyId);
   });
 
   it("refuses to rotate before a key exists", async () => {
