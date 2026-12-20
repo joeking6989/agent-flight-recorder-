@@ -8,6 +8,8 @@ It records every model call, tool call, hand-off and human approval an agent mak
 
 ## Documents
 
+- [Install and use the `afr` tool](docs/INSTALL.md): for buyers and recipients
+
 - [Master Blueprint](docs/MASTER_BLUEPRINT.md): what the product is (source of truth)
 - [Build Blueprint](docs/BUILD_BLUEPRINT.md): checkpoint plan, CP00–CP12
 
