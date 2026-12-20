@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import { canonicalJSON, hash, isActor, isReceipt } from "./index.js";
+/** Base64url length of a 64-byte Ed25519 signature. */
+const SIGNATURE_LENGTH = 86;
 it("INT-1 RFC 8785 numeric and UTF-16 sorting vectors", () => {
   expect(
     canonicalJSON([Number("333333333.33333329"), 1e30, 4.5, 2e-3, 1e-27, -0]),
@@ -26,14 +28,21 @@ it("CP01 validates actors and receipts", () => {
   const signer = { id: "joe", kind: "human" };
   expect(isActor(signer)).toBe(true);
   const receipt = {
+    schemaVersion: "1.0.0-draft",
     runId: "a",
     signer,
     eventCount: 0,
+    headerHash: hash({}),
     finalHash: hash({}),
+    signedAtMs: 0,
+    clock: "host",
+    algorithm: "Ed25519",
+    keyId: hash({}),
     outcome: "completed",
-    signature: "test",
+    signature: "A".repeat(SIGNATURE_LENGTH),
     gates: [],
   };
   expect(isReceipt(receipt)).toBe(true);
   expect(isReceipt({ ...receipt, eventCount: -1 })).toBe(false);
+  expect(isReceipt({ ...receipt, signature: "test" })).toBe(false);
 });

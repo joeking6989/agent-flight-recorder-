@@ -2,7 +2,14 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { Ajv } from "ajv";
 import serialize from "canonicalize";
-import type { Actor, RunHeader, Receipt, FlightEvent } from "./types.js";
+import type {
+  Actor,
+  RunHeader,
+  Receipt,
+  FlightEvent,
+  PublicKey,
+  Bundle,
+} from "./types.js";
 export type * from "./types.js";
 
 const read = createRequire(import.meta.url);
@@ -16,6 +23,8 @@ export const isActor = validator<Actor>("Actor");
 export const isHeader = validator<RunHeader>("RunHeader");
 export const isEvent = validator<FlightEvent>("FlightEvent");
 export const isReceipt = validator<Receipt>("Receipt");
+export const isPublicKey = validator<PublicKey>("PublicKey");
+export const isBundle = validator<Bundle>("Bundle");
 
 /** Reject values that JSON would silently omit or coerce. */
 function check(value: unknown): void {
