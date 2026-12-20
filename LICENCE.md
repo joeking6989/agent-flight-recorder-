@@ -1,5 +1,7 @@
 # Licensing — Agent Flight Recorder
 
+It's a black box for your agents.
+
 Agent Flight Recorder is dual-licensed by Noct-Tech.
 
 ## Non-commercial use — free
