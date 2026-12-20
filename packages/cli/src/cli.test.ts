@@ -137,6 +137,30 @@ describe("afr verify", () => {
     });
   });
 
+  it("reports a missing or unreadable file as an error, not a failed check", async () => {
+    const dir = await temp();
+    for (const target of [join(dir, "missing.afr"), dir]) {
+      const plain = await afr("verify", target);
+      expect(plain.code).toBe(EXIT.error);
+      expect(plain.out).toBe("");
+      expect(plain.err).toMatch(/^Error: /);
+      const machine = await afr("verify", target, "--json");
+      expect(machine.code).toBe(EXIT.error);
+      expect(JSON.parse(machine.out)).toHaveProperty("error");
+    }
+    const junk = join(dir, "junk.afr");
+    await writeFile(junk, "not json");
+    const plain = await afr("verify", junk);
+    expect(plain.code).toBe(EXIT.failed);
+    expect(plain.out).toContain("FAIL");
+    const machine = await afr("verify", junk, "--json");
+    expect(machine.code).toBe(EXIT.failed);
+    expect(JSON.parse(machine.out)).toMatchObject({
+      ok: false,
+      reason: "format",
+    });
+  });
+
   it("checks the signer against a trusted-key list", async () => {
     const { file, key, directory } = await exported();
     const ids = join(directory, "trusted.json");

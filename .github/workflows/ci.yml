@@ -37,3 +37,40 @@ jobs:
         run: pnpm typecheck
       - name: Test with coverage gate
         run: pnpm test:coverage
+
+  recipient-kit:
+    name: Recipient kit (demo bundle and offline CLI)
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Enable Corepack (pnpm version from package.json)
+        run: corepack enable
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+      - name: Record, seal and export the example run
+        # The signing key is created on this runner and never leaves it. Only the
+        # bundle and public key are uploaded; the key ID is printed in this log,
+        # a separate channel for the recipient to confirm it.
+        run: |
+          mkdir -p kit
+          run_id=$(node packages/cli/examples/record-and-seal.js "$RUNNER_TEMP/afr-demo")
+          node packages/cli/dist/main.js export "$run_id" --dir "$RUNNER_TEMP/afr-demo" --out kit/report.afr
+          node packages/cli/dist/main.js keys show --dir "$RUNNER_TEMP/afr-demo" > kit/signer.pub.json
+          node packages/cli/dist/main.js keys list --dir "$RUNNER_TEMP/afr-demo" --json \
+            | node -e 'process.stdin.on("data", (d) => console.log("Signing key ID: " + JSON.parse(d).find((k) => k.active).keyId))'
+      - name: Package the CLI with its pinned production dependencies
+        run: |
+          pnpm --filter @noct-tech/afr-cli deploy --prod "$RUNNER_TEMP/afr-cli"
+          tar -czf kit/afr-cli.tar.gz -C "$RUNNER_TEMP" afr-cli
+          node "$RUNNER_TEMP/afr-cli/dist/main.js" verify kit/report.afr
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: afr-recipient-kit
+          path: kit/
+          if-no-files-found: error
