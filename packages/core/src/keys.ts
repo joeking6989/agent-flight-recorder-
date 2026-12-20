@@ -7,7 +7,7 @@ import {
   verify,
   type KeyObject,
 } from "node:crypto";
-import { mkdir, readFile, rename } from "node:fs/promises";
+import { link, mkdir, readFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import {
   canonicalJSON,
@@ -173,24 +173,33 @@ export function rotationEvent(
   };
 }
 
-function isMissing(error: unknown) {
+function hasCode(error: unknown, code: string) {
   return (
     typeof error === "object" &&
     error !== null &&
     "code" in error &&
-    error.code === "ENOENT"
+    error.code === code
   );
 }
+
+const isMissing = (error: unknown) => hasCode(error, "ENOENT");
+const exists = (error: unknown) => hasCode(error, "EEXIST");
 
 /**
  * Per-installation key store. Private keys are PKCS#8 PEM files created
  * owner-only (0600 in a 0700 folder) on POSIX systems. Windows ignores these
  * modes: the folder inherits the user profile's access rules instead.
+ *
+ * Safe for concurrent callers, including separate processes: the first key is
+ * claimed with an exclusive hard link, so racing first uses share one identity,
+ * and rotations hold keys/rotate.lock, so the key chain never forks.
  */
 export async function openKeyStore(directory: string) {
   const dir = join(directory, "keys");
   await mkdir(dir, { recursive: true, mode: OWNER_ONLY_DIR });
   const activePath = join(dir, "active");
+  const lockPath = join(dir, "rotate.lock");
+  const rotationsPath = join(dir, "rotations.jsonl");
 
   async function load(keyId: string): Promise<SigningKey> {
     if (!HEX_32_BYTES.test(keyId)) throw new Error("Invalid key ID");
@@ -224,6 +233,57 @@ export async function openKeyStore(directory: string) {
     await rename(temp, activePath);
   }
 
+  /** Make keyId active only if no key is active yet. Atomic across processes. */
+  async function claimActive(keyId: string): Promise<boolean> {
+    const temp = activePath + "." + keyId + ".tmp";
+    await writeNew(temp, keyId + "\n");
+    try {
+      await link(temp, activePath);
+      return true;
+    } catch (error) {
+      if (exists(error)) return false;
+      throw error;
+    } finally {
+      await rm(temp, { force: true });
+    }
+  }
+
+  async function discard(keyId: string) {
+    await rm(join(dir, keyId + ".pem"), { force: true });
+    await rm(join(dir, keyId + ".pub.json"), { force: true });
+  }
+
+  async function lastRotation(): Promise<Rotation | null> {
+    let text: string;
+    try {
+      text = await readFile(rotationsPath, "utf8");
+    } catch (error) {
+      if (isMissing(error)) return null;
+      throw error;
+    }
+    const last = text.trimEnd().split("\n").pop();
+    return last ? (JSON.parse(last) as Rotation) : null;
+  }
+
+  async function withRotationLock<T>(work: () => Promise<T>): Promise<T> {
+    try {
+      await writeNew(lockPath, String(process.pid) + "\n");
+    } catch (error) {
+      if (exists(error))
+        throw new Error(
+          "Another key rotation is in progress. If none is running, delete " +
+            lockPath,
+          { cause: error },
+        );
+      throw error;
+    }
+    try {
+      return await work();
+    } finally {
+      await rm(lockPath, { force: true });
+    }
+  }
+
   async function active(): Promise<SigningKey | null> {
     let keyId: string;
     try {
@@ -235,22 +295,45 @@ export async function openKeyStore(directory: string) {
     return load(keyId);
   }
 
-  /** Return the active key, creating the first one if none exists. */
+  /**
+   * Return the active key, creating the first one if none exists. Concurrent
+   * first uses all get the same key; losing candidates are deleted.
+   */
   async function ensure(): Promise<SigningKey> {
     const current = await active();
     if (current) return current;
     const key = await create();
-    await setActive(key.keyId);
-    return key;
+    if (await claimActive(key.keyId)) return key;
+    await discard(key.keyId);
+    const winner = await active();
+    if (!winner) throw new Error("Active key disappeared during creation");
+    return winner;
   }
 
   /**
    * Replace the active key. The old key signs the hand-over, which is also
    * appended to keys/rotations.jsonl. Record it in open runs with rotationEvent.
+   * Only one rotation runs at a time; a concurrent call is refused. A hand-over
+   * that was logged but never took effect (a crash) is completed first.
    */
-  async function rotate(): Promise<{ rotation: Rotation; key: SigningKey }> {
-    const previous = await active();
+  function rotate(): Promise<{ rotation: Rotation; key: SigningKey }> {
+    return withRotationLock(rotateLocked);
+  }
+
+  async function rotateLocked(): Promise<{
+    rotation: Rotation;
+    key: SigningKey;
+  }> {
+    let previous = await active();
     if (!previous) throw new Error("No active key to rotate");
+    const interrupted = await lastRotation();
+    if (
+      interrupted?.previousKeyId === previous.keyId &&
+      verifyRotation(previous.publicKey, interrupted)
+    ) {
+      previous = await load(interrupted.nextKeyId);
+      await setActive(previous.keyId);
+    }
     const key = await create();
     const statement = {
       previousKeyId: previous.keyId,
@@ -266,7 +349,7 @@ export async function openKeyStore(directory: string) {
         "hex",
       ),
     };
-    await append(join(dir, "rotations.jsonl"), rotation, "any");
+    await append(rotationsPath, rotation, "any");
     await setActive(key.keyId);
     return { rotation, key };
   }
