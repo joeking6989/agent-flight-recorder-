@@ -8,6 +8,8 @@ export default defineConfig({
     alias: {
       "@noct-tech/afr-schema":
         import.meta.dirname + "/packages/schema/src/index.ts",
+      "@noct-tech/afr-core":
+        import.meta.dirname + "/packages/core/src/index.ts",
     },
   },
   test: {
@@ -15,7 +17,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["packages/*/src/**/*.ts"],
-      exclude: ["**/*.test.ts"],
+      exclude: ["**/*.test.ts", "packages/cli/src/main.ts"],
       reporter: ["text", "json-summary"],
       thresholds: {
         "packages/schema/src/index.ts": { branches: 100, lines: 90 },

@@ -210,7 +210,14 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@22.20.8))
 
-  packages/cli: {}
+  packages/cli:
+    dependencies:
+      '@noct-tech/afr-core':
+        specifier: workspace:*
+        version: link:../core
+      '@noct-tech/afr-schema':
+        specifier: workspace:*
+        version: link:../schema
 
   packages/core:
     dependencies:

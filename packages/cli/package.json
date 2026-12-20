@@ -18,5 +18,12 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "bin": {
+    "afr": "./dist/main.js"
+  },
+  "dependencies": {
+    "@noct-tech/afr-core": "workspace:*",
+    "@noct-tech/afr-schema": "workspace:*"
   }
 }
