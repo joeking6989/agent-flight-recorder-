@@ -69,7 +69,19 @@ jobs:
           pnpm --filter @noct-tech/afr-cli deploy --prod "$RUNNER_TEMP/afr-cli"
           tar -czf kit/afr-cli.tar.gz -C "$RUNNER_TEMP" afr-cli
           node "$RUNNER_TEMP/afr-cli/dist/main.js" verify kit/report.afr
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - name: Record kit digests in the job summary
+        run: |
+          {
+            echo '### Recipient kit SHA-256'
+            echo '```'
+            (cd kit && sha256sum report.afr signer.pub.json afr-cli.tar.gz)
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      # Publishing is opt-in (repository variable AFR_PUBLISH_KIT=true) because
+      # the account's artifact storage quota can be full; the kit is still
+      # assembled and verified on every run.
+      - if: vars.AFR_PUBLISH_KIT == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: afr-recipient-kit
           path: kit/
