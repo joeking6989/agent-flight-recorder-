@@ -1,6 +1,8 @@
 # Installing and using Agent Flight Recorder
 
-This guide is for buyers and for anyone you send a recorded run to. It covers the `afr` command-line tool from the release download (`afr-cli.tar.gz`).
+It's a black box for your agents.
+
+This guide is for buyers and for anyone you send a recorded run to. It covers the `afr` command-line tool from the release download (`noct-tech-agent-flight-recorder-0.1.0.tgz`).
 
 ## What you need
 
@@ -11,12 +13,12 @@ This guide is for buyers and for anyone you send a recorded run to. It covers th
 
 ## 1. Check the download
 
-Before installing, compare the SHA-256 of `afr-cli.tar.gz` with the one published next to the download:
+Before installing, compare the SHA-256 of `noct-tech-agent-flight-recorder-0.1.0.tgz` with the one published next to the download:
 
 ```sh
-sha256sum afr-cli.tar.gz                        # Linux
-shasum -a 256 afr-cli.tar.gz                    # macOS
-Get-FileHash afr-cli.tar.gz -Algorithm SHA256   # Windows PowerShell
+sha256sum noct-tech-agent-flight-recorder-0.1.0.tgz                        # Linux
+shasum -a 256 noct-tech-agent-flight-recorder-0.1.0.tgz                    # macOS
+Get-FileHash noct-tech-agent-flight-recorder-0.1.0.tgz -Algorithm SHA256   # Windows PowerShell
 ```
 
 If they differ, don't install it. Tell us at the address in `SECURITY.md`.
@@ -26,7 +28,7 @@ If they differ, don't install it. Tell us at the address in `SECURITY.md`.
 Unpack it into a folder you will keep, then link the `afr` command:
 
 ```sh
-mkdir -p ~/tools && tar -xzf afr-cli.tar.gz -C ~/tools
+mkdir -p ~/tools && tar -xzf noct-tech-agent-flight-recorder-0.1.0.tgz -C ~/tools
 npm install -g ~/tools/afr-cli
 afr --help
 ```
