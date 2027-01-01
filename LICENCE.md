@@ -2,24 +2,26 @@
 
 It's a black box for your agents.
 
-Agent Flight Recorder is dual-licensed by Noct-Tech.
+Agent Flight Recorder is open source under the MIT License.
 
-## Non-commercial use — free
+MIT License
 
-You may use Agent Flight Recorder for non-commercial purposes free of
-charge under the
-[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/).
+Copyright (c) 2026 Joseph Carter (Noct-Tech)
 
-## Commercial use — licence required
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-Using Agent Flight Recorder in work you are paid for, or inside a product
-or service you sell, requires a commercial licence:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-- One-off payment of AUD $69, no subscription
-- Covers your whole organisation, not per developer
-- Sold through the Noct store: https://noct-store.onrender.com/
-
-The commercial licence text delivered with your purchase
-(`AFR-COMMERCIAL-LICENCE.md`) is the licence that governs. Your run
-records, receipts and keys are yours — the licence claims no rights in
-them.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
